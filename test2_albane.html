@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Diagnostic Professionnel - Albane Réal Conseil</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50; 
+            --accent-color: #c0392b;  
+            --bg-light: #f4f7f9;
+            --text-dark: #2c3e50;
+            --white: #ffffff;
+        }
+
+        body { 
+            font-family: 'Optima', 'Segoe UI', serif; 
+            background-color: var(--bg-light); 
+            color: var(--text-dark); 
+            padding: 40px 20px; 
+            line-height: 1.8; 
+        }
+
+        .container { 
+            max-width: 850px; 
+            margin: auto; 
+            background: var(--white); 
+            padding: 60px; 
+            border-radius: 4px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.08); 
+        }
+
+        h1 { 
+            color: var(--primary-color); 
+            text-align: center; 
+            text-transform: uppercase; 
+            letter-spacing: 4px; 
+            font-weight: 300;
+            margin-bottom: 10px;
+            font-size: 1.8em;
+        }
+
+        .brand-sub {
+            text-align: center;
+            color: var(--accent-color);
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 50px;
+            display: block;
+            font-size: 0.9em;
+        }
+
+        .question-block { 
+            margin-bottom: 40px; 
+            border-bottom: 1px solid #eee;
+            padding-bottom: 35px;
+        }
+
+        .question-text { 
+            font-weight: 500; 
+            font-size: 1.2em; 
+            color: var(--primary-color); 
+            display: block; 
+            margin-bottom: 25px; 
+        }
+
+        .options label { 
+            display: block; 
+            padding: 15px 25px; 
+            margin: 12px 0; 
+            background: #fff; 
+            border: 1px solid #e0e0e0; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); 
+        }
+
+        .options label:hover { 
+            background: #fcfcfc; 
+            border-color: var(--primary-color); 
+            transform: translateX(5px);
+        }
+
+        .options input { margin-right: 15px; }
+
+        #btn-resultat { 
+            display: block; 
+            width: 100%; 
+            padding: 25px; 
+            background: var(--primary-color); 
+            color: white; 
+            border: none; 
+            font-size: 1.1em; 
+            cursor: pointer; 
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 30px;
+        }
+
+        #btn-resultat:hover { background: #1a252f; }
+
+        #result-zone { 
+            display: none; 
+            margin-top: 60px; 
+            padding: 45px; 
+            background: #fdfdfd;
+            border: 1px solid #eee;
+            animation: slideIn 0.8s ease-out; 
+        }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        .profil-title { 
+            font-size: 1.7em; 
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            display: block;
+            border-left: 4px solid var(--accent-color);
+            padding-left: 20px;
+        }
+
+        .profil-content { font-size: 1.15em; text-align: justify; color: #444; margin-bottom: 40px; }
+
+        .cta-final {
+            display: inline-block;
+            padding: 18px 40px;
+            background-color: var(--accent-color);
+            color: white !important;
+            text-decoration: none;
+            font-weight: bold;
+            letter-spacing: 1px;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+
+        .cta-final:hover { transform: scale(1.05); background-color: #a02e23; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Questionnaire d'Auto-Diagnostic</h1>
+    <span class="brand-sub">ALBANE RÉAL CONSEIL</span>
+
+    <div id="test-form"></div>
+
+    <button id="btn-resultat" onclick="calculerProfil()">Découvrir mes résultats</button>
+
+    <div id="result-zone">
+        <span id="res-titre" class="profil-title"></span>
+        <div id="res-description" class="profil-content"></div>
+        <div style="text-align:center;">
+            <a href="https://albanerealconseil.com/contact/" target="_blank" class="cta-final">Contacter le cabinet pour un échange</a>
+        </div>
+    </div>
+</div>
+
+<script>
+const questions = [
+    { q: "Quand vous pensez à votre poste actuel (ou au dernier occupé), vous vous sentez :", options: ["Globalement à ma place", "Partagé·e, avec des doutes récurrents", "En décalage, voire mal à l’aise"] },
+    { q: "Le sens que vous trouvez aujourd’hui dans votre travail est :", options: ["Clair et motivant", "Flou ou fragile", "Presque absent"] },
+    { q: "Votre niveau d’énergie au travail est :", options: ["Stable et mobilisateur", "Variable selon les périodes", "Faible, avec une fatigue persistante"] },
+    { q: "Le matin, à l’idée de travailler :", options: ["Vous vous mettez en action sans appréhension", "Vous y allez sans enthousiasme", "Vous ressentez une forme de poids ou de tension"] },
+    { q: "Quand vous parlez de votre métier à vos proches :", options: ["Vous en parlez avec conviction", "Vous nuancez beaucoup", "Vous évitez le sujet ou êtes mal à l’aise"] },
+    { q: "Vos valeurs personnelles et votre travail actuel sont :", options: ["Majoritairement alignées", "Partiellement alignées", "En contradiction"] },
+    { q: "Face aux difficultés professionnelles, vous vous sentez :", options: ["Capables d’agir et de prendre du recul", "Souvent hésitant·e", "Dépassé·e ou bloqué·e"] },
+    { q: "Votre place dans votre organisation vous semble :", options: ["Utile et reconnue", "Peu lisible ou mal définie", "Peu reconnue ou invisible"] },
+    { q: "Aujourd’hui, votre travail vous permet :", options: ["D’exprimer vos compétences et votre potentiel", "D’en exprimer une partie seulement", "Très peu, voire plus du tout"] },
+    { q: "Quand vous pensez à votre avenir professionnel :", options: ["Vous avez une vision plutôt claire", "Vous avez des pistes mais beaucoup d’hésitations", "Vous ressentez surtout de l’inquiétude"] },
+    { q: "Votre motivation globale est aujourd’hui :", options: ["Présente et durable", "Fragile ou fluctuante", "En net recul"] },
+    { q: "Si vous deviez résumer votre situation actuelle :", options: ["Je suis globalement aligné·e", "Je suis dans une phase de questionnement", "Je vis un réel mal-être professionnel"] }
+];
+
+const formZone = document.getElementById('test-form');
+questions.forEach((item, i) => {
+    formZone.innerHTML += `
+        <div class="question-block">
+            <span class="question-text">${i+1}. ${item.q}</span>
+            <div class="options">
+                <label><input type="radio" name="q${i}" value="A"> ${item.options[0]}</label>
+                <label><input type="radio" name="q${i}" value="B"> ${item.options[1]}</label>
+                <label><input type="radio" name="q${i}" value="C"> ${item.options[2]}</label>
+            </div>
+        </div>
+    `;
+});
+
+function calculerProfil() {
+    let scores = { A: 0, B: 0, C: 0 };
+    for(let i=0; i<questions.length; i++) {
+        const choice = document.querySelector(`input[name="q${i}"]:checked`);
+        if(choice) scores[choice.value]++;
+    }
+
+    if((scores.A + scores.B + scores.C) < questions.length) {
+        alert("Veuillez répondre à toutes les questions pour obtenir votre profil.");
+        return;
+    }
+
+    const resZone = document.getElementById('result-zone');
+    const resTitre = document.getElementById('res-titre');
+    const resDesc = document.getElementById('res-description');
+
+    let max = 'A';
+    if(scores.B >= scores.A && scores.B >= scores.C) max = 'B';
+    if(scores.C > scores.A && scores.C > scores.B) max = 'C';
+
+    resZone.style.display = 'block';
+
+    if(max === 'A') {
+        resTitre.innerText = "Profil : Épanouissement & Alignement";
+        resDesc.innerHTML = "Votre situation actuelle témoigne d'une grande cohérence. Vous évoluez dans un environnement qui respecte vos valeurs et sollicite vos talents naturels. C'est une force sur laquelle vous pouvez vous appuyer pour envisager la suite de votre carrière avec ambition. <br><br><strong>Conseil :</strong> Ne changez rien, mais restez en veille sur vos besoins futurs pour maintenir ce niveau de satisfaction.";
+    } else if(max === 'B') {
+        resTitre.innerText = "Profil : Transition & Questionnement";
+        resDesc.innerHTML = "Vous êtes dans une phase charnière où le doute s'installe. Le sens de votre mission devient flou et votre énergie est plus fluctuante. C'est le moment idéal pour faire le point : un accompagnement peut vous aider à transformer ce questionnement en un nouveau projet concret, pour éviter que la lassitude ne devienne un frein. <br><br><strong>Opportunité :</strong> Un bilan de posture ou de carrière avec Albane Réal Conseil vous permettrait de sécuriser vos prochaines étapes.";
+    } else if(max === 'C') {
+        resTitre.innerText = "Profil : Rupture de Sens & Mal-être";
+        resDesc.innerHTML = "Le diagnostic révèle un décalage marqué avec votre environnement professionnel actuel. Cette situation génère une fatigue réelle et un sentiment d'impasse. Il est urgent d'écouter ces signaux pour retrouver un espace où vous vous sentirez à nouveau reconnu et utile. <br><br><strong>Action :</strong> Ne restez pas seul face à ce constat. Un échange avec le cabinet permettrait de poser les bases d'un renouveau professionnel serein.";
+    }
+
+    resZone.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>
